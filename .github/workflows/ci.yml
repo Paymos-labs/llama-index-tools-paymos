@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Verify PEP 420 namespace package layout
+        run: |
+          python -c "import pathlib; assert not pathlib.Path('llama_index/__init__.py').exists(); assert not pathlib.Path('llama_index/tools/__init__.py').exists()"
+      - name: Lint with ruff
+        run: ruff check llama_index tests
+      - name: Type check with mypy
+        run: mypy llama_index tests
+      - name: Run pytest suite
+        run: pytest -v
+      - name: Build and verify distributions
+        run: |
+          python -m build
+          python -m twine check dist/*
+      - name: Verify PEP 420 wheel archive contents
+        run: |
+          python -c "import glob, zipfile; whls = glob.glob('dist/*.whl'); assert len(whls) == 1, whls; names = zipfile.ZipFile(whls[0]).namelist(); assert 'llama_index/__init__.py' not in names, 'Forbidden namespace __init__.py in wheel'; assert 'llama_index/tools/__init__.py' not in names, 'Forbidden namespace __init__.py in wheel'; assert 'llama_index/tools/paymos/__init__.py' in names; assert 'llama_index/tools/paymos/py.typed' in names"
+      - name: Smoke test built wheel in isolation
+        run: |
+          EXPECTED_VERSION=$(python -c "import pathlib, tomllib; print(tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']['version'])")
+          python -m venv /tmp/llama-index-tools-paymos-smoke
+          /tmp/llama-index-tools-paymos-smoke/bin/python -m pip install --disable-pip-version-check dist/*.whl
+          cd /tmp
+          /tmp/llama-index-tools-paymos-smoke/bin/python -c "import importlib.metadata; from llama_index.tools.paymos import PaymosToolSpec, PaymosApiError, verify_webhook_signature, __version__; expected = '${EXPECTED_VERSION}'; assert __version__ == expected; assert importlib.metadata.version('llama-index-tools-paymos') == expected; spec = PaymosToolSpec(webhook_secret='whsec_' + 'smoke_test'); assert len(spec.to_tool_list()) == 1"

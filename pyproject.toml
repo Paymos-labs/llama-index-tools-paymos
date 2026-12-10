@@ -1,0 +1,107 @@
+[build-system]
+requires = ["hatchling>=1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llama-index-tools-paymos"
+version = "1.0.0"
+description = "LlamaIndex tools integration for Paymos custodial stablecoin and XAUT crypto payments"
+readme = "README.md"
+requires-python = ">=3.11,<4.0"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+  { name = "Alex Volkov", email = "alex@paymos.io" },
+]
+keywords = [
+  "llama-index",
+  "llamaindex",
+  "llamahub",
+  "paymos",
+  "ai-agents",
+  "agent-tools",
+  "payments",
+  "stablecoins",
+  "usdt",
+  "usdc",
+  "usd1",
+  "dai",
+  "xaut",
+  "webhooks",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Office/Business :: Financial",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
+]
+dependencies = [
+  "llama-index-core>=0.13.0,<0.15",
+  "httpx>=0.27.0,<1.0",
+  "pydantic>=2.0.0,<3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "build>=1.2.1",
+  "mypy>=1.11.0",
+  "pytest>=8.0.0",
+  "ruff>=0.6.0",
+  "twine>=6.1.0",
+]
+
+[project.urls]
+Homepage = "https://paymos.io"
+Documentation = "https://paymos.io/docs/server-sdks"
+Repository = "https://github.com/Paymos-labs/llama-index-tools-paymos"
+Issues = "https://github.com/Paymos-labs/llama-index-tools-paymos/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["llama_index"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/llama_index",
+  "/tests",
+  "/README.md",
+  "/CHANGELOG.md",
+  "/LICENSE",
+  "/pyproject.toml",
+]
+
+[tool.llamahub]
+contains_example = false
+import_path = "llama_index.tools.paymos"
+
+[tool.llamahub.class_authors]
+PaymosToolSpec = "paymos-dev"
+
+[tool.mypy]
+python_version = "3.11"
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+no_implicit_optional = true
+ignore_missing_imports = true
+namespace_packages = true
+explicit_package_bases = true
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
