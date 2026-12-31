@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "llama-index-tools-paymos"
-version = "1.0.0"
+version = "1.0.1"
 description = "LlamaIndex tools integration for Paymos custodial stablecoin and XAUT crypto payments"
 readme = "README.md"
 requires-python = ">=3.11,<4.0"

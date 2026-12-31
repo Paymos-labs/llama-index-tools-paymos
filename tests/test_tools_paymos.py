@@ -546,7 +546,8 @@ def test_explorer_url_accepts_public_https_and_none() -> None:
     )
     assert t.explorer_url == ok_url
     assert Refund(**{**_sample_refund(), "explorer_url": ok_url}).explorer_url == ok_url
-    assert Withdrawal(**{**_sample_withdrawal(), "explorer_url": None}).explorer_url is None
+    withdrawal_none_url: dict[str, Any] = {**_sample_withdrawal(), "explorer_url": None}
+    assert Withdrawal(**withdrawal_none_url).explorer_url is None
 
 
 def test_client_disables_trust_env_so_ambient_proxy_cannot_hijack_requests(
